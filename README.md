@@ -133,13 +133,46 @@ make english
 
 ## インストール
 
-ビルドした実行ファイルと文書は、一般的なLinuxでは以下でインストールできます。
+macOS・Linuxともに、ビルドした実行ファイルと文書を `make install` でインストールできます。他のRogueと実行ファイル名が重複しないようにするには、例えば以下のようにします。
 
 ```sh
+./configure --program=roguec2j
+make
 sudo make install
 ```
 
-標準では、実行ファイルは `$(prefix)/bin`、README、`LICENSE.txt` と `original-docs/` は `$(prefix)/share/doc/$(PROGRAM)` にインストールされます。パッケージ作成時などは `DESTDIR` を指定できます。
+標準のインストール先は以下のとおりです。この例では `--program=roguec2j` を指定しています。
+
+- 実行ファイル: `/usr/local/bin/roguec2j`
+- README、`LICENSE.txt`、`original-docs/`: `/usr/local/share/doc/roguec2j/`
+
+`--program` を指定しない場合、標準の実行ファイル名は `rogue` です。インストール先は `--prefix`、`--bindir`、`--docdir` などで変更できます。
+
+インストール後は、実行ファイルのディレクトリが `PATH` に含まれていれば、任意のディレクトリから以下のように起動できます。
+
+```sh
+roguec2j
+```
+
+### 管理者権限を使わないインストール
+
+ホームディレクトリ内にインストールする場合は、例えば以下のようにします。
+
+```sh
+./configure --prefix="$HOME/.local" --program=roguec2j
+make
+make install
+```
+
+`$HOME/.local/bin` が `PATH` に含まれていない場合は、以下のように追加してください。次回以降のシェルでも有効にするには、使用しているシェルの設定ファイル（zshでは `~/.zshrc` など）に同じ行を記載してください。
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### パッケージ作成用のインストール
+
+パッケージ作成時などは `DESTDIR` を指定できます。
 
 ```sh
 ./configure --prefix=/usr --program=roguec2j
@@ -147,6 +180,24 @@ make clean
 make
 make DESTDIR=/tmp/pkgroot install
 ```
+
+## アンインストール
+
+インストール時と同じソースディレクトリで、同じ設定のまま以下を実行してください。
+
+```sh
+sudo make uninstall
+```
+
+管理者権限を使わずにインストールした場合は、`sudo` を付けずに実行してください。
+
+```sh
+make uninstall
+```
+
+インストール時に `PROGRAM`、`PROG`、`prefix`、`DESTDIR` などを `make` の引数で指定した場合は、アンインストール時にも同じ引数を指定してください。
+
+インストールされた実行ファイル、README、`LICENSE.txt`、原典文書が削除されます。通常セーブファイル、緊急セーブファイル、得点ファイル、画面保存ファイルは削除されません。
 
 ## 実行ファイル名とローカル保存ファイル名
 

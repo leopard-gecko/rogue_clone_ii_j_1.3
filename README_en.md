@@ -125,13 +125,46 @@ The resulting executable is, by default:
 
 ## Install
 
-On typical Linux systems, the built executable and documents can be installed with:
+On both macOS and Linux, you can install the built executable and documentation with `make install`. To avoid naming conflicts with other versions of Rogue, for example:
 
 ```sh
+./configure --program=roguec2j
+make
 sudo make install
 ```
 
-By default, the executable is installed under `$(prefix)/bin`, and the README files, `LICENSE.txt` and `original-docs/` are installed under `$(prefix)/share/doc/$(PROGRAM)`. Use `DESTDIR` when building packages:
+The default installation paths are listed below for this example, which uses `--program=roguec2j`:
+
+- Executable: `/usr/local/bin/roguec2j`
+- README files, `LICENSE.txt` and `original-docs/`: `/usr/local/share/doc/roguec2j/`
+
+Without `--program`, the default executable name is `rogue`. The installation paths can be changed with options such as `--prefix`, `--bindir` and `--docdir`.
+
+After installation, if the executable directory is included in your `PATH`, you can start the game from any directory with:
+
+```sh
+roguec2j
+```
+
+### Install without administrator privileges
+
+To install under your home directory, for example:
+
+```sh
+./configure --prefix="$HOME/.local" --program=roguec2j
+make
+make install
+```
+
+If `$HOME/.local/bin` is not included in your `PATH`, add it as follows. To keep the setting for future shell sessions, add the same line to your shell's startup file (such as `~/.zshrc` for zsh).
+
+```sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+### Staged installation for packaging
+
+Use `DESTDIR` when building packages:
 
 ```sh
 ./configure --prefix=/usr --program=roguec2j
@@ -139,6 +172,24 @@ make clean
 make
 make DESTDIR=/tmp/pkgroot install
 ```
+
+## Uninstall
+
+From the same source directory, with the same configuration used for installation, run:
+
+```sh
+sudo make uninstall
+```
+
+If you installed without administrator privileges, omit `sudo`:
+
+```sh
+make uninstall
+```
+
+If you supplied make-time arguments such as `PROGRAM`, `PROG`, `prefix` or `DESTDIR` during installation, supply the same arguments when uninstalling.
+
+The installed executable, README files, `LICENSE.txt` and original documentation are removed. Normal save files, emergency save files, score files and screen dumps are not deleted.
 
 ## Program name and local file names
 
