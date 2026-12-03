@@ -6,7 +6,8 @@
 
 　　　　　　　　　　　（株）リコー　ソフトウェア事業部
 
-　　　　　　　　　（移植版に合わせた改訂：leopardgecko）
+　　　　　　　　　　　　　　　　　移植・改訂
+　　　　　　　　　　　　　　　　leopardgecko
 
 
 

@@ -2,8 +2,8 @@
 
 Port release: 001
 
-A UTF-8 port of Jun Ohta's MS-DOS Rogue Clone II Japanese Edition 1.3
-for modern terminals.
+A modern port of Jun Ohta's MS-DOS Rogue Clone II Japanese Edition 1.3
+for Windows, with UTF-8 support.
 
 ## Getting started
 
