@@ -20,7 +20,7 @@ build="$work/build"
 folder='Rogue Clone II Japanese Edition'
 package="$work/$folder"
 mkdir -p "$build" "$package"
-cp ./*.c ./*.h Makefile "$build/"
+cp ./*.c ./*.h Makefile rogue-c2.rc rogue-c2.ico "$build/"
 # Release variants are intentionally independent of config.mk, caller make
 # overrides and exported flags. Only the selected compiler is inherited.
 for variant in ja en original; do

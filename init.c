@@ -22,7 +22,6 @@ char *rest_file = 0;
 boolean cant_int = 0, did_int = 0, score_only = 0, init_curses = 0;
 boolean save_is_interactive = 1;
 boolean show_skull = 1;
-boolean ask_quit = 1;
 #ifndef ORIGINAL
 boolean pass_go = 1, do_restore = 0;
 char org_dir[ROGUE_PATH_SIZE], *game_dir = "";
@@ -224,11 +223,7 @@ stop_window()
 byebye()
 {
 	md_ignore_signals();
-	if (ask_quit) {
-		quit(1);
-	} else {
-		clean_up(byebye_string);
-	}
+	quit(1);
 	md_heed_signals();
 }
 
@@ -283,7 +278,6 @@ char *argv[];
 }
 
 opt envopt[] = {
-	{ "askquit",	&ask_quit,	NULL,		0, 0 },
 	{ "jump",	&jump,		NULL,		0, 0 },
 #ifndef ORIGINAL
 	{ "passgo",	&pass_go,	NULL,		0, 0 },
@@ -312,7 +306,6 @@ opt envopt[] = {
 
 #ifdef JAPAN
 char *optdesc[] = {
-	"終了するかどうか確認をとる",
 	"移動中の表示を行わない",
 #ifndef ORIGINAL
 	"通路の角で止まらずに進む",
@@ -336,7 +329,6 @@ char *optdesc[] = {
 };
 #else /*JAPAN*/
 char *optdesc[] = {
-	"Ask whether quit or not on quit signal",
 	"Show position only at end of run",
 #ifndef ORIGINAL
 	"Follow turnings in passageways",

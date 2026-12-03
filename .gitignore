@@ -1,0 +1,23 @@
+# Local build and configuration files
+/*.o
+/.build-config
+/.build-config.tmp
+/config.mk
+/config.log
+/dist/
+/rogue
+/roguec2j
+/roguec2j-ja
+/roguec2-en
+/roguec2-original
+/*.exe
+
+# Default local player data (custom filenames may differ)
+/*.save
+/*.esave
+/*.scores
+/*.screen
+
+# OS metadata
+.DS_Store
+Thumbs.db

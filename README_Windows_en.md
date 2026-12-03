@@ -1,4 +1,6 @@
-# Rogue Clone II Japanese Edition 1.3 UTF-8 port — Windows
+# Rogue Clone II Japanese Edition 1.3 UTF-8 Port — Windows
+
+Port release: 001
 
 A UTF-8 port of Jun Ohta's MS-DOS Rogue Clone II Japanese Edition 1.3
 for modern terminals.
@@ -119,7 +121,6 @@ Boolean options use forms such as `color / nocolor`.
 
 Japanese and English build defaults:
 
-- `askquit` — Confirm quitting (on)
 - `jump` — Skip intermediate running frames (off)
 - `passgo` — Follow turns in passages (on)
 - `tombstone` — Display tombstone on death (on)

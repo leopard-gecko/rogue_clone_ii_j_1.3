@@ -22,6 +22,9 @@ EXEEXT = .exe
 PROGRAM_STEM = $(patsubst %.exe,%,$(PROGRAM))
 PLATFORM_DEFS = -D_WIN32_WINNT=0x0A00
 PLATFORM_LDFLAGS = -municode
+# Native UCRT64 and prefixed cross toolchains both provide windres.
+WINDRES ?= $(if $(shell command -v $(CC_TARGET)-windres 2>/dev/null),$(CC_TARGET)-windres,windres)
+RESOURCE_OBJ = rogue-c2-icon.o
 else
 EXEEXT =
 PROGRAM_STEM = $(PROGRAM)
@@ -126,15 +129,20 @@ all: $(TARGET)
 # without make clean. A stable stamp avoids recompiling unchanged builds.
 BUILD_CONFIG = .build-config
 $(BUILD_CONFIG): FORCE
-	@printf '%s\n' $(call shell_quote,$(CC)) $(call shell_quote,$(CPPFLAGS)) $(call shell_quote,$(CFLAGS)) $(call shell_quote,$(LDFLAGS)) $(call shell_quote,$(PLATFORM_LDFLAGS)) $(call shell_quote,$(LDLIBS)) > "$@.tmp"
+	@printf '%s\n' $(call shell_quote,$(CC)) $(call shell_quote,$(CPPFLAGS)) $(call shell_quote,$(CFLAGS)) $(call shell_quote,$(LDFLAGS)) $(call shell_quote,$(PLATFORM_LDFLAGS)) $(call shell_quote,$(LDLIBS)) $(call shell_quote,$(WINDRES)) > "$@.tmp"
 	@if cmp -s "$@.tmp" "$@"; then rm -f "$@.tmp"; else mv -f "$@.tmp" "$@"; fi
 
 FORCE:
 
 $(OBJS): $(BUILD_CONFIG) rogue.h rogue_utf8.h
 
-$(TARGET): $(OBJS)
-	$(CC) $(LDFLAGS) $(PLATFORM_LDFLAGS) -o "$@" $(OBJS) $(LDLIBS)
+ifneq ($(EXEEXT),)
+$(RESOURCE_OBJ): rogue-c2.rc rogue-c2.ico $(BUILD_CONFIG)
+	$(WINDRES) -O coff -i rogue-c2.rc -o "$@"
+endif
+
+$(TARGET): $(OBJS) $(RESOURCE_OBJ)
+	$(CC) $(LDFLAGS) $(PLATFORM_LDFLAGS) -o "$@" $(OBJS) $(RESOURCE_OBJ) $(LDLIBS)
 
 english:
 	$(MAKE) clean
@@ -174,7 +182,7 @@ reinstall: uninstall install
 
 # Never remove player data, even when switching build variants.
 clean:
-	$(RM) $(OBJS) $(BUILD_CONFIG) $(BUILD_CONFIG).tmp "$(PROGRAM_STEM)" "$(TARGET)" "$(PROGRAM)" "$(PROGRAM).exe" $(if $(strip $(PROG)),$(PROG) $(PROG).exe) rogue rogue.exe
+	$(RM) $(OBJS) rogue-c2-icon.o $(BUILD_CONFIG) $(BUILD_CONFIG).tmp "$(PROGRAM_STEM)" "$(TARGET)" "$(PROGRAM)" "$(PROGRAM).exe" $(if $(strip $(PROG)),$(PROG) $(PROG).exe) rogue rogue.exe
 
 distclean: clean
 	$(RM) config.mk config.log

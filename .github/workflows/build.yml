@@ -1,0 +1,115 @@
+name: Build and test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: ${{ matrix.os }} / ${{ matrix.variant }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+        variant: [ja, en, original]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Configure and build
+        shell: bash
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -eu
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            test "$(uname -m)" = arm64
+            cc=clang
+          else
+            cc=gcc
+          fi
+          case "$VARIANT" in
+            ja) set -- --default-language=ja ;;
+            en) set -- --default-language=en ;;
+            original) set -- --original ;;
+            *) exit 1 ;;
+          esac
+          sh ./configure --cc="$cc" --program=roguec2j "$@"
+          make -j2
+          test -x roguec2j
+      - name: Test installation and removal
+        shell: bash
+        run: |
+          set -eu
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          make install DESTDIR="$stage"
+          test -x "$stage/usr/local/bin/roguec2j"
+          docs="$stage/usr/local/share/doc/roguec2j"
+          for name in README.md README_en.md LICENSE.txt ROGUE.txt; do
+            cmp "$name" "$docs/$name"
+          done
+          diff -r original-docs "$docs/original-docs"
+          printf 'keep\n' > "$stage/usr/local/bin/player.save"
+          make uninstall DESTDIR="$stage"
+          test ! -e "$stage/usr/local/bin/roguec2j"
+          test ! -e "$docs"
+          test -f "$stage/usr/local/bin/player.save"
+      - name: Install smoke-test dependency
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y python3-pexpect
+      - name: Test save, restore and score display
+        if: runner.os == 'Linux'
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: /usr/bin/python3 .github/scripts/smoke.py ./roguec2j "$VARIANT"
+
+  windows:
+    name: Windows x64 / UCRT64
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            zip
+            unzip
+      - name: Build Windows distribution
+        shell: msys2 {0}
+        run: |
+          set -eu
+          case "$(gcc -dumpmachine)" in x86_64-*mingw*) ;; *) exit 1 ;; esac
+          make dist.win CC=gcc
+          unzip -t dist/rogue-c2-windows.zip
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          unzip -q dist/rogue-c2-windows.zip -d "$stage"
+          for name in rogue-c2 rogue-c2-en rogue-c2-original; do
+            exe="$stage/Rogue Clone II Japanese Edition/$name.exe"
+            objdump -f "$exe"
+            objdump -f "$exe" | grep -q 'file format pei-x86-64'
+            objdump -p "$exe" | grep 'DLL Name:'
+          done
+      - name: Verify distribution contents
+        shell: pwsh
+        run: python .github/scripts/check-package.py dist/rogue-c2-windows.zip
+      - name: Upload Windows ZIP without wrapping it in another archive
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/rogue-c2-windows.zip
+          archive: false
+          if-no-files-found: error

@@ -1,8 +1,12 @@
-# Rogue Clone II Japanese Edition 1.3 macOS UTF-8 port
+# Rogue Clone II Japanese Edition 1.3 UTF-8 Port
+
+Port release: 001
 
 [日本語](README.md)
 
 This directory contains a macOS, Linux and Windows port of the source code of the MS-DOS “Rogue Clone II Japanese Edition 1.3” created by Jun Ohta. The Japanese strings in the original source were converted to UTF-8, and the old DOS/termcap-style screen layer was replaced with a small ANSI terminal layer that understands UTF-8 display widths.
+
+The port release number is separate from the original version number. The in-game `v` command retains the original version display.
 
 ## Requirements
 
@@ -278,6 +282,10 @@ In text input fields:
   single display/editing units.
 - In text input and acknowledgement prompts, the cursor is shown while Rogue is waiting for keyboard input, then hidden again while the map is being redrawn.
 
+## Quit confirmation
+
+On macOS and Linux, quitting via Ctrl-\ (SIGQUIT) always requires confirmation. The Q command continues to require confirmation as before.
+
 ## Color support
 
 This port enables the MS-DOS edition’s `COLOR` option on macOS/POSIX. The old attribute values are translated to ANSI color escape sequences, so it works in Terminal.app, iTerm2, and other ANSI-compatible terminals.
@@ -349,7 +357,7 @@ Save, score and screen dump files are written to a temporary file in the destina
 
 ## Removed compatibility branches
 
-This maintained macOS UTF-8 source has been simplified for the current target. Old compatibility branches for MS-DOS, LSI C, Turbo C, BSD 4.2/System V terminal differences, and similar obsolete build environments have been removed.
+This maintained UTF-8 port has been simplified for the current target. Old compatibility branches for MS-DOS, LSI C, Turbo C, BSD 4.2/System V terminal differences, and similar obsolete build environments have been removed.
 
 The only historical compatibility switch intentionally kept is `ORIGINAL`, because some source sections still use it to distinguish the original rule set from the Japanese/extended behavior.
 
@@ -357,7 +365,7 @@ The useful gameplay and display options from the MS-DOS branch, especially `colo
 
 ## Animation and cursor behavior
 
-This macOS port follows the behavior used in the newer Rogue 5.4 macOS ports: running, thrown objects, magic missiles, and dragon flame are refreshed one frame at a time with a short 30 ms delay so the movement is visible on modern fast terminals. If the `jump` option is enabled, running skips the per-step refresh and delay just as before.
+This port follows the behavior used in the newer Rogue 5.4 ports: running, thrown objects, magic missiles, and dragon flame are refreshed one frame at a time with a short 30 ms delay so the movement is visible on modern fast terminals. If the `jump` option is enabled, running skips the per-step refresh and delay just as before.
 
 When color is enabled, the real terminal cursor is not shown at the player position during normal command input. It is still shown for text input, option editing, and space-key acknowledgement prompts where the cursor is useful.
 

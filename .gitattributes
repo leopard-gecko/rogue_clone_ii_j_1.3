@@ -1,0 +1,7 @@
+# Keep build scripts and modern text files in LF on all platforms.
+* text=auto eol=lf
+# Preserve historical documents (including DOS encoding, CRLF and EOF bytes).
+original-docs/** -text
+
+# Windows application icon is binary.
+*.ico binary
