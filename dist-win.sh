@@ -42,7 +42,7 @@ done
 for lang in ja en; do
     awk -f readme-to-text.awk "README_Windows_$lang.md" > "$package/README_Windows_$lang.txt"
 done
-cp LICENSE.txt "$package/"
+cp LICENSE.txt ROGUE.txt "$package/"
 cp -R original-docs "$package/"
 # A fresh ZIP each time: no stale entries and no ZIP inside the ZIP.
 (cd "$work" && "$zip_cmd" -q -r release.zip "$folder")

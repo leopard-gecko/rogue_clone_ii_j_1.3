@@ -136,7 +136,7 @@ sudo make install
 The default installation paths are listed below for this example, which uses `--program=roguec2j`:
 
 - Executable: `/usr/local/bin/roguec2j`
-- README files, `LICENSE.txt` and `original-docs/`: `/usr/local/share/doc/roguec2j/`
+- README files, `ROGUE.txt`, `LICENSE.txt` and `original-docs/`: `/usr/local/share/doc/roguec2j/`
 
 Without `--program`, the default executable name is `rogue`. The installation paths can be changed with options such as `--prefix`, `--bindir` and `--docdir`.
 
@@ -189,7 +189,7 @@ make uninstall
 
 If you supplied make-time arguments such as `PROGRAM`, `PROG`, `prefix` or `DESTDIR` during installation, supply the same arguments when uninstalling.
 
-The installed executable, README files, `LICENSE.txt` and original documentation are removed. Normal save files, emergency save files, score files and screen dumps are not deleted.
+The installed executable, README files, `ROGUE.txt`, `LICENSE.txt` and original documentation are removed. Normal save files, emergency save files, score files and screen dumps are not deleted.
 
 ## Program name and local file names
 
@@ -389,6 +389,8 @@ make distclean
 ## License
 
 For license and attribution information, see `LICENSE.txt`.
+
+[ROGUE.txt](ROGUE.txt) is the Japanese gameplay guide adapted from the original ROGUE.DOC for this port.
 
 The original distribution terms and all five original documents are included in `original-docs/`.
 Jun Ohta’s original copyright terms can be read in `original-docs/utf8/README.DOC.txt`.

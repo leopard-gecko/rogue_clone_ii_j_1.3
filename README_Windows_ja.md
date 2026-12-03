@@ -36,6 +36,8 @@ S でセーブして終了し、Q でゲームを中止します。
 日本語版・英語版では ? でヘルプ、o でオプションを表示します。
 大文字と小文字は区別されます。得点画面はスペースキーで確認して終了します。
 
+詳しい遊び方については、原典の案内書を現移植版に合わせて改訂した `ROGUE.txt` を参照してください。
+
 ## セーブ・得点
 
 S で通常セーブを行います。ファイル名を確認してEnterを押してください。
@@ -153,7 +155,7 @@ Windows配布用ZIPを作成する場合は、次を実行します。
 make dist.win CC=gcc
 ```
 
-3種類の実行ファイル、Windows用README（日本語・英語）、`LICENSE.txt`、`original-docs/` をまとめた
+3種類の実行ファイル、Windows用README（日本語・英語）、`ROGUE.txt`、`LICENSE.txt`、`original-docs/` をまとめた
 `dist/rogue-c2-windows.zip` が生成されます。通常ビルドやプレイヤーデータは変更しません。
 Linuxからクロスコンパイルする場合は、`WIN_CC`またはCCにx64 MinGW-w64コンパイラを指定します。
 Windowsで`FILEDIR`を指定する場合は`C:/Users/...`のようなWindows形式のパスを使用します。

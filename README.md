@@ -4,6 +4,11 @@
 
 このディレクトリには、太田純さんが作成されたMS-DOS用「ローグ・クローン２　日本語版１.３」のソースを、macOS・Linux・Windows向けに移植したものが含まれています。元ソースの日本語文字列はUTF-8へ変換し、古いDOS/termcap系の画面処理は、UTF-8の表示幅を扱える小さなANSI端末レイヤーに置き換えています。
 
+## ゲームの遊び方
+
+原典の案内書を現移植版に合わせて改訂した [ROGUE.txt](ROGUE.txt) を参照してください。
+原典の文書は `original-docs/` に変更せずに収録しています。
+
 ## ビルドに必要なもの
 
 このソースは、macOSと一般的なLinuxのどちらでも、環境側の標準Cコンパイラを使うことを想定しています。Makefileでは `CC ?= cc` としているため、通常はその環境で標準のCコンパイラとして設定されている `cc` が使われます。必要に応じて `make CC=clang` や `make CC=gcc` のように明示することもできます。
@@ -144,7 +149,7 @@ sudo make install
 標準のインストール先は以下のとおりです。この例では `--program=roguec2j` を指定しています。
 
 - 実行ファイル: `/usr/local/bin/roguec2j`
-- README、`LICENSE.txt`、`original-docs/`: `/usr/local/share/doc/roguec2j/`
+- README、`ROGUE.txt`、`LICENSE.txt`、`original-docs/`: `/usr/local/share/doc/roguec2j/`
 
 `--program` を指定しない場合、標準の実行ファイル名は `rogue` です。インストール先は `--prefix`、`--bindir`、`--docdir` などで変更できます。
 
@@ -197,7 +202,7 @@ make uninstall
 
 インストール時に `PROGRAM`、`PROG`、`prefix`、`DESTDIR` などを `make` の引数で指定した場合は、アンインストール時にも同じ引数を指定してください。
 
-インストールされた実行ファイル、README、`LICENSE.txt`、原典文書が削除されます。通常セーブファイル、緊急セーブファイル、得点ファイル、画面保存ファイルは削除されません。
+インストールされた実行ファイル、README、`ROGUE.txt`、`LICENSE.txt`、原典文書が削除されます。通常セーブファイル、緊急セーブファイル、得点ファイル、画面保存ファイルは削除されません。
 
 ## 実行ファイル名とローカル保存ファイル名
 

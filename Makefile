@@ -109,9 +109,9 @@ OBJS = main.o curses.o rogue_utf8.o hit.o init.o invent.o level.o machdep.o mess
        spechit.o throw.o trap.o use.o zap.o
 
 ifneq ($(EXEEXT),)
-DOCS = README_Windows_ja.md README_Windows_en.md LICENSE.txt
+DOCS = README_Windows_ja.md README_Windows_en.md LICENSE.txt ROGUE.txt
 else
-DOCS = README.md README_en.md LICENSE.txt
+DOCS = README.md README_en.md LICENSE.txt ROGUE.txt
 endif
 
 # Preserve the original distribution documents and their readable UTF-8 copies.

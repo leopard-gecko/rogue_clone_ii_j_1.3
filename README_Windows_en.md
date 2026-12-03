@@ -155,7 +155,7 @@ make dist.win CC=gcc
 ```
 
 This creates `dist/rogue-c2-windows.zip` containing the three executables,
-Japanese and English Windows READMEs, `LICENSE.txt` and `original-docs/`, without modifying
+Japanese and English Windows READMEs, `ROGUE.txt`, `LICENSE.txt` and `original-docs/`, without modifying
 ordinary builds or player data. For cross-compilation from Linux, specify
 an x64 MinGW-w64 compiler with `WIN_CC` or CC.
 Use native Windows paths such as `C:/Users/...` for `FILEDIR`; convert MSYS2
@@ -166,6 +166,8 @@ The distribution README files (`.txt`) are generated automatically from
 the Markdown source files (`.md`).
 
 See `LICENSE.txt` for license and copyright notices.
+
+`ROGUE.txt` is the Japanese gameplay guide adapted from the original ROGUE.DOC for this port.
 
 The original distribution terms and all five original documents are included in `original-docs/`.
 Jun Ohta’s original copyright terms can be read in `original-docs/utf8/README.DOC.txt`.
