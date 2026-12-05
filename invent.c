@@ -350,8 +350,10 @@ make_scroll_titles()
 	short i, j, n;
 	short sylls, s;
 #ifdef JAPAN
-	short len;
+	short len, width, syll_width;
+	const char *p;
 	const char *close_quote = "」";
+	enum { ORIGINAL_SCROLL_TITLE_LENGTH = 30 };
 #endif
 
 	for (i = 0; i < SCROLS; i++) {
@@ -359,13 +361,23 @@ make_scroll_titles()
 #ifdef JAPAN
 		(void) strcpy(id_scrolls[i].title, "「");
 		len = strlen(id_scrolls[i].title);
+		width = 2; /* Original Shift_JIS opening quote. */
 		for (j = 0; j < sylls; j++) {
 			s = get_rand(1, (MAXSYLLABLES-1));
 			n = strlen(syllables[s]);
+			/* The original counted Shift_JIS bytes (two per kana,
+			 * one per space). Keep its cutoff independent of UTF-8
+			 * byte length and the terminal's locale or palette. */
+			syll_width = 0;
+			for (p = syllables[s]; *p; p += rogue_utf8_seq_len(p))
+				syll_width += ((unsigned char)*p < 0x80) ? 1 : 2;
+			if (width + syll_width - 1 >= ORIGINAL_SCROLL_TITLE_LENGTH - 2)
+				break;
 			if (len + n + strlen(close_quote) >= MAX_TITLE_LENGTH)
 				break;
 			(void) strcat(id_scrolls[i].title, syllables[s]);
 			len += n;
+			width += syll_width;
 		}
 		if (len > 0 && id_scrolls[i].title[len-1] == ' ') {
 			id_scrolls[i].title[--len] = 0;
