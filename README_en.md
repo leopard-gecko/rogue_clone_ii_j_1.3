@@ -1,6 +1,6 @@
 # Rogue Clone II Japanese Edition 1.3 UTF-8 Port
 
-Port release: 001
+Port release: 002
 
 [日本語](README.md)
 

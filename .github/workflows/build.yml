@@ -9,64 +9,20 @@ permissions:
   contents: read
 
 jobs:
-  unix:
-    name: ${{ matrix.os }} / ${{ matrix.variant }}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-15, ubuntu-24.04]
-        variant: [ja, en, original]
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - name: Configure and build
-        shell: bash
-        env:
-          VARIANT: ${{ matrix.variant }}
-        run: |
-          set -eu
-          if [[ "$RUNNER_OS" == macOS ]]; then
-            cc=clang
-          else
-            cc=gcc
-          fi
-          case "$VARIANT" in
-            ja) set -- --default-language=ja ;;
-            en) set -- --default-language=en ;;
-            original) set -- --original ;;
-            *) exit 1 ;;
-          esac
-          sh ./configure --cc="$cc" --program=roguec2j "$@"
-          make -j2
+  build:
+    uses: ./.github/workflows/build-core.yml
+    with:
+      release_tag: ${{ github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && github.ref_name || '' }}
+    permissions:
+      contents: read
 
-  windows:
-    name: Windows x64 / UCRT64
-    runs-on: windows-2022
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: UCRT64
-          update: true
-          install: >-
-            make
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-binutils
-            zip
-      - name: Build Windows distribution
-        shell: msys2 {0}
-        run: |
-          set -eu
-          make dist.win CC=gcc
-      - name: Upload Windows ZIP without wrapping it in another archive
-        uses: actions/upload-artifact@v7
-        with:
-          path: dist/rogue-c2-windows.zip
-          archive: false
-          if-no-files-found: error
+  release:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    needs: build
+    uses: ./.github/workflows/release-core.yml
+    with:
+      tag_name: ${{ github.ref_name }}
+      target_sha: ${{ github.sha }}
+      create_tag: false
+    permissions:
+      contents: write

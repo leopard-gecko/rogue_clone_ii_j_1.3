@@ -191,9 +191,30 @@ distclean: clean
 # objects, config.mk, existing executables or player data.
 WIN_CC ?= $(CC)
 ZIP ?= zip
+RELEASE_NUMBER ?=
 # Indirection avoids marking the packaging script as a recursive recipe:
 # make -n must not run a script that writes files.
 DIST_MAKE = $(MAKE)
 .PHONY: dist.win
 dist.win:
-	@sh ./dist-win.sh $(call shell_quote,$(DIST_MAKE)) $(call shell_quote,$(WIN_CC)) $(call shell_quote,$(ZIP))
+	@sh ./dist-win.sh $(call shell_quote,$(DIST_MAKE)) $(call shell_quote,$(WIN_CC)) $(call shell_quote,$(ZIP)) $(call shell_quote,$(RELEASE_NUMBER))
+
+# Source releases are made from the checked-out Git commit, not local build
+# files. The release workflow checks that all README numbers match the tag.
+.PHONY: dist.src
+dist.src:
+	@set -eu; number=$(call shell_quote,$(RELEASE_NUMBER)); \
+	case "$$number" in [0-9][0-9][0-9]) ;; *) echo 'Set RELEASE_NUMBER to three digits (e.g. 002).' >&2; exit 1;; esac; \
+	for doc in README.md README_Windows_ja.md; do \
+	    git show "HEAD:$$doc" | grep -Fxq "移植版配布番号：$$number" || { echo "Committed $$doc must declare $$number." >&2; exit 1; }; \
+	done; \
+	for doc in README_en.md README_Windows_en.md; do \
+	    git show "HEAD:$$doc" | grep -Fxq "Port release: $$number" || { echo "Committed $$doc must declare $$number." >&2; exit 1; }; \
+	done; \
+	name="rogue_clone_ii_j_1.3-$$number"; \
+	mkdir -p dist; \
+	tmp=$$(mktemp "dist/.source.XXXXXXXX"); \
+	trap 'rm -f "$$tmp"' EXIT HUP INT TERM; \
+	git archive --format=tar.gz --prefix="$$name/" --output="$$tmp" HEAD; \
+	mv -f "$$tmp" "dist/$$name.tar.gz"; \
+	printf '%s\n' "Created dist/$$name.tar.gz"

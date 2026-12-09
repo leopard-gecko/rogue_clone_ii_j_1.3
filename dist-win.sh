@@ -4,6 +4,12 @@ set -eu
 make_cmd=$1
 win_cc=$2
 zip_cmd=$3
+release_number=${4:-}
+case "$release_number" in
+    '') archive=rogue-c2-windows.zip ;;
+    [0-9][0-9][0-9]) archive="rogue-c2-windows-$release_number.zip" ;;
+    *) echo 'RELEASE_NUMBER must contain exactly three digits.' >&2; exit 1 ;;
+esac
 # Allow a compiler command such as "ccache gcc", as in Makefile CC.
 target=$($win_cc -dumpmachine) || exit 1
 case "$target" in
@@ -46,5 +52,5 @@ cp LICENSE.txt ROGUE.txt "$package/"
 cp -R original-docs "$package/"
 # A fresh ZIP each time: no stale entries and no ZIP inside the ZIP.
 (cd "$work" && "$zip_cmd" -q -r release.zip "$folder")
-mv -f "$work/release.zip" dist/rogue-c2-windows.zip
-printf '%s\n' 'Created dist/rogue-c2-windows.zip'
+mv -f "$work/release.zip" "dist/$archive"
+printf '%s\n' "Created dist/$archive"

@@ -1,0 +1,133 @@
+name: Build Clone II Japanese Edition (shared jobs)
+
+on:
+  workflow_call:
+    inputs:
+      target_sha:
+        type: string
+        required: false
+        default: ''
+      release_tag:
+        type: string
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  unix:
+    name: ${{ matrix.os }} / ${{ matrix.variant }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04]
+        variant: [ja, en, original]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - name: Configure and build
+        shell: bash
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          set -eu
+          if [[ "$RUNNER_OS" == macOS ]]; then cc=clang; else cc=gcc; fi
+          case "$VARIANT" in
+            ja) set -- --default-language=ja ;;
+            en) set -- --default-language=en ;;
+            original) set -- --original ;;
+            *) exit 1 ;;
+          esac
+          sh ./configure --cc="$cc" --program=roguec2j "$@"
+          make -j2
+
+  windows:
+    name: Windows x64 / UCRT64
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+            diffutils
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-binutils
+            zip
+      - name: Build Windows distribution
+        id: package
+        shell: msys2 {0}
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$TAG" ]]; then
+            [[ "$TAG" =~ ^v[0-9]{3}$ ]] || exit 1
+            make dist.win CC=gcc RELEASE_NUMBER="${TAG#v}"
+            echo "zip=dist/rogue-c2-windows-${TAG#v}.zip" >> "$GITHUB_OUTPUT"
+          else
+            make dist.win CC=gcc
+          fi
+      - name: Upload Windows ZIP without an outer archive
+        if: inputs.release_tag == ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: dist/rogue-c2-windows.zip
+          archive: false
+          if-no-files-found: error
+      - name: Upload numbered Windows ZIP without an outer archive
+        if: inputs.release_tag != ''
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ steps.package.outputs.zip }}
+          archive: false
+          if-no-files-found: error
+      # Internal transport: the release job extracts this artifact and attaches
+      # the original ZIP itself. The user-facing ZIP above is never nested.
+      - name: Stage original Windows ZIP for Release
+        if: inputs.release_tag != ''
+        uses: actions/upload-artifact@v6
+        with:
+          name: release-windows-zip
+          path: ${{ steps.package.outputs.zip }}
+          compression-level: 0
+          if-no-files-found: error
+
+  source:
+    if: inputs.release_tag != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.target_sha || github.sha }}
+          persist-credentials: false
+      - name: Build exact committed source archive
+        env:
+          TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" =~ ^v[0-9]{3}$ ]] || exit 1
+          number=${TAG#v}
+          for doc in README.md README_Windows_ja.md; do
+            grep -Fxq "移植版配布番号：$number" "$doc" || { echo "$doc must declare $number" >&2; exit 1; }
+          done
+          for doc in README_en.md README_Windows_en.md; do
+            grep -Fxq "Port release: $number" "$doc" || { echo "$doc must declare $number" >&2; exit 1; }
+          done
+          make dist.src RELEASE_NUMBER="$number"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: release-source-tarball
+          path: dist/rogue_clone_ii_j_1.3-*.tar.gz
+          if-no-files-found: error
