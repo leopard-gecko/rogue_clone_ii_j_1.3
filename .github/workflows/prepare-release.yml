@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Release tag (test current v002, or prepare new v003)'
+        description: 'Release tag (e.g. v003)'
         type: string
         required: true
       target_commit:
@@ -58,22 +58,6 @@ jobs:
             echo 'Test mode: no tag or Release will be created.'
           fi
           echo "target_sha=$target_sha" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ steps.check.outputs.target_sha }}
-          persist-credentials: false
-      - name: Check port release number before building
-        env:
-          TAG: ${{ inputs.tag_name }}
-        run: |
-          set -euo pipefail
-          number=${TAG#v}
-          for doc in README.md README_Windows_ja.md; do
-            grep -Fxq "移植版配布番号：$number" "$doc" || { echo "$doc must declare $number" >&2; exit 1; }
-          done
-          for doc in README_en.md README_Windows_en.md; do
-            grep -Fxq "Port release: $number" "$doc" || { echo "$doc must declare $number" >&2; exit 1; }
-          done
 
   build:
     needs: check

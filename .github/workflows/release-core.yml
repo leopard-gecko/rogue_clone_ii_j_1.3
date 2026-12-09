@@ -54,8 +54,8 @@ jobs:
           set -euo pipefail
           [[ "$TAG" =~ ^v[0-9]{3}$ ]] || exit 1
           number=${TAG#v}
-          source_file="release/source/rogue_clone_ii_j_1.3-$number.tar.gz"
-          windows_file="release/windows/rogue-c2-windows-$number.zip"
+          source_file="release/source/rogue_clone_ii_j_1.3-src.tar.gz"
+          windows_file="release/windows/rogue-c2j-windows.zip"
           test -s "$source_file"
           test -s "$windows_file"
           tar -tzf "$source_file" > /dev/null

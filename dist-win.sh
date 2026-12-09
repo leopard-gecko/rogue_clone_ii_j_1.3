@@ -4,12 +4,7 @@ set -eu
 make_cmd=$1
 win_cc=$2
 zip_cmd=$3
-release_number=${4:-}
-case "$release_number" in
-    '') archive=rogue-c2-windows.zip ;;
-    [0-9][0-9][0-9]) archive="rogue-c2-windows-$release_number.zip" ;;
-    *) echo 'RELEASE_NUMBER must contain exactly three digits.' >&2; exit 1 ;;
-esac
+archive=rogue-c2j-windows.zip
 # Allow a compiler command such as "ccache gcc", as in Makefile CC.
 target=$($win_cc -dumpmachine) || exit 1
 case "$target" in

@@ -1,12 +1,10 @@
 # Rogue Clone II Japanese Edition 1.3 UTF-8 Port
 
-Port release: 002
-
 [日本語](README.md)
 
 This directory contains a macOS, Linux and Windows port of the source code of the MS-DOS “Rogue Clone II Japanese Edition 1.3” created by Jun Ohta. The Japanese strings in the original source were converted to UTF-8, and the old DOS/termcap-style screen layer was replaced with a small ANSI terminal layer that understands UTF-8 display widths.
 
-The port release number is separate from the original version number. The in-game `v` command retains the original version display.
+The port release number is managed through GitHub Releases. The in-game `v` command retains the original version display.
 
 ## Requirements
 

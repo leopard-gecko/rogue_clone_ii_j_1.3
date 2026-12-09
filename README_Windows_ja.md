@@ -1,7 +1,5 @@
 # ローグ・クローン２ 日本語版１.３ UTF-8対応移植版 — Windows
 
-移植版配布番号：002
-
 太田純氏によるMS-DOS用「ローグ・クローン２ 日本語版１.３」を、
 UTF-8対応の現代の端末で遊べるように移植したものです。
 
@@ -157,7 +155,7 @@ make dist.win CC=gcc
 ```
 
 3種類の実行ファイル、Windows用README（日本語・英語）、`ROGUE.txt`、`LICENSE.txt`、`original-docs/` をまとめた
-`dist/rogue-c2-windows.zip` が生成されます。通常ビルドやプレイヤーデータは変更しません。
+`dist/rogue-c2j-windows.zip` が生成されます。通常ビルドやプレイヤーデータは変更しません。
 Linuxからクロスコンパイルする場合は、`WIN_CC`またはCCにx64 MinGW-w64コンパイラを指定します。
 Windowsで`FILEDIR`を指定する場合は`C:/Users/...`のようなWindows形式のパスを使用します。
 MSYS2のパスは`cygpath -m`で変換できます。ドライブ指定付き`FILEDIR`と`DESTDIR`の併用には対応していません。

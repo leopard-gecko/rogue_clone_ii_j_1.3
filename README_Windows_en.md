@@ -1,7 +1,5 @@
 # Rogue Clone II Japanese Edition 1.3 UTF-8 Port — Windows
 
-Port release: 002
-
 A modern port of Jun Ohta's MS-DOS Rogue Clone II Japanese Edition 1.3
 for Windows, with UTF-8 support.
 
@@ -155,7 +153,7 @@ To create the Windows distribution ZIP:
 make dist.win CC=gcc
 ```
 
-This creates `dist/rogue-c2-windows.zip` containing the three executables,
+This creates `dist/rogue-c2j-windows.zip` containing the three executables,
 Japanese and English Windows READMEs, `ROGUE.txt`, `LICENSE.txt` and `original-docs/`, without modifying
 ordinary builds or player data. For cross-compilation from Linux, specify
 an x64 MinGW-w64 compiler with `WIN_CC` or CC.
