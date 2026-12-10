@@ -136,7 +136,7 @@ get_input_line_size(char *prompt, char *insert, char *buf, char *if_cancelled,
 		return 0;
 	}
 	n = do_input_line(1, 0, 0, prompt, insert,
-			buf, if_cancelled, add_blank, do_echo, 0, capacity);
+			buf, if_cancelled, add_blank, do_echo, 0, capacity, 0);
 	return ((n < 0)? 0: n);
 }
 
@@ -144,13 +144,13 @@ input_line(row, col, insert, buf, ch)
 int row, col, ch;
 char *insert, *buf;
 {
-	return input_line_size(row, col, insert, buf, ch, MAX_TITLE_LENGTH);
+	return input_line_size(row, col, insert, buf, ch, MAX_TITLE_LENGTH, 0);
 }
 
 int
-input_line_size(int row, int col, char *insert, char *buf, int ch, int capacity)
+input_line_size(int row, int col, char *insert, char *buf, int ch, int capacity, int max_width)
 {
-	return do_input_line(0, row, col, "", insert, buf, "", 0, 1, ch, capacity);
+	return do_input_line(0, row, col, "", insert, buf, "", 0, 1, ch, capacity, max_width);
 }
 
 /* Keep a complete UTF-8 suffix visible and reserve the last cell for
@@ -174,12 +174,12 @@ redraw_input(int row, int col, const char *buf)
     move(row, col + width);
 }
 
-do_input_line(is_msg, row,col, prompt, insert, buf, if_cancelled, add_blank, do_echo, first_ch, capacity)
+do_input_line(is_msg, row,col, prompt, insert, buf, if_cancelled, add_blank, do_echo, first_ch, capacity, max_width)
 boolean is_msg;
 int row, col;
 char *prompt, *insert, *buf, *if_cancelled;
 boolean add_blank, do_echo;
-int first_ch, capacity;
+int first_ch, capacity, max_width;
 {
     int ch, i, n = 0, limit, slen, pending = -2;
     char seq[8];
@@ -210,7 +210,9 @@ int first_ch, capacity;
             buf[0] = 0;
         } else if (ch >= ' ' && ch <= 255) {
             slen = rogue_utf8_collect(ch, text_key, seq, sizeof(seq), &pending);
-            if (slen > 0 && i + slen <= limit && !(seq[0] == ' ' && i == 0)) {
+            if (slen > 0 && i + slen <= limit && !(seq[0] == ' ' && i == 0) &&
+                (!max_width || rogue_utf8_width_n(buf, i) +
+                 rogue_utf8_char_width(seq, slen) <= max_width)) {
                 memcpy(buf + i, seq, slen);
                 i += slen;
                 buf[i] = 0;

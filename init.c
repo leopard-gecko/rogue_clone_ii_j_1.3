@@ -18,6 +18,7 @@ char *MORE = "［続く］";
 #endif
 char login_name[MAX_TITLE_LENGTH];
 char *nick_name = "";
+static char default_nick_name[MAX_TITLE_LENGTH];
 char *rest_file = 0;
 boolean cant_int = 0, did_int = 0, score_only = 0, init_curses = 0;
 boolean save_is_interactive = 1;
@@ -73,8 +74,21 @@ char *argv[];
 #endif
 	}
 	(void) strcpy(login_name, pn);
-	if (!nick_name[0])
-		nick_name = login_name;
+	if (!nick_name[0]) {
+		/* Keep the login name intact for save/score identity. Only the
+		 * default display nickname is subject to the nickname limit. */
+		int i = 0, width = 0, len, w;
+		while (login_name[i]) {
+			len = rogue_utf8_seq_len(login_name + i);
+			w = rogue_utf8_char_width(login_name + i, len);
+			if (width + w > PLAYER_NAME_MAX_WIDTH) break;
+			width += w;
+			i += len;
+		}
+		memcpy(default_nick_name, login_name, i);
+		default_nick_name[i] = 0;
+		nick_name = default_nick_name;
+	}
 
 #ifdef ORIGINAL
 	if (!score_only && !rest_file) {
@@ -421,7 +435,7 @@ char *env;
 				*(op->bp) = !not;
 			if (op->cp && (*ep == '=' || *ep == ':'))
 				env_get_value(op->cp, ep+1, op->ab, op->nc,
-					option_value_capacity(op));
+					option_value_capacity(op), option_value_width(op));
 		}
 
 		while (*ep && *ep != ',')
@@ -497,19 +511,26 @@ option_value_capacity(opt *op)
 		? ROGUE_PATH_SIZE : MAX_TITLE_LENGTH;
 }
 
-env_get_value(s, e, add_blank, no_colon, capacity)
+/* Only the nickname has the historical screen-width limit. */
+int
+option_value_width(opt *op)
+{
+	return op->cp == &nick_name ? PLAYER_NAME_MAX_WIDTH : 0;
+}
+
+env_get_value(s, e, add_blank, no_colon, capacity, max_width)
 char **s, *e;
 boolean add_blank, no_colon;
-int capacity;
+int capacity, max_width;
 {
-	int i = 0, out = 0;
+	int i = 0, out = 0, width = 0;
 	size_t remaining = strcspn(e, ",");
 	char *t;
 
 	t = e;
 
 	while ((*e) && (*e != ',')) {
-		int clen;
+		int clen, w;
 
 		clen = rogue_utf8_char_len((unsigned char)*e);
 		if (clen < 1) {
@@ -526,6 +547,11 @@ int capacity;
 				return;
 			}
 			break;
+		}
+		if (max_width) {
+			w = rogue_utf8_char_width(e, clen);
+			if (width + w > max_width) break;
+			width += w;
 		}
 		e += clen;
 		i += clen;

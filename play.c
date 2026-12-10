@@ -507,7 +507,7 @@ options()
 			i++;
 		} else {
 			j = input_line_size(i, pos[i], cbuf[i], optbuf, ch,
-				option_value_capacity(&envopt[i]));
+				option_value_capacity(&envopt[i]), option_value_width(&envopt[i]));
 			if (j < 0)
 				break;
 			strcpy(cbuf[i], optbuf);

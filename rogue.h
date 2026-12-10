@@ -172,6 +172,8 @@ typedef unsigned char	u_char;
 #define DROWS 24
 #define DCOLS 80
 #define MAX_TITLE_LENGTH 80
+/* Original nickname input limit: 30-byte Shift_JIS buffer minus two. */
+#define PLAYER_NAME_MAX_WIDTH 28
 /* UTF-8 path capacity, including NUL; separate from item/score records. */
 #define ROGUE_PATH_SIZE 4096
 #define SCORE_NAME_LENGTH 80
@@ -490,7 +492,7 @@ long xxx();
 int byebye(), error_save();
 int onintr();
 int get_input_line_size(char *, char *, char *, char *, int, int, int);
-int input_line_size(int, int, char *, char *, int, int);
+int input_line_size(int, int, char *, char *, int, int, int);
 
 struct rogue_time {
 	short year;		/* >= 1987 */
@@ -512,6 +514,7 @@ typedef struct sopt {
 	boolean	nc;	/* no colon */
 } opt;
 int option_value_capacity(opt *);
+int option_value_width(opt *);
 extern opt envopt[];
 extern char *optdesc[];
 
